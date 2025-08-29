@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Property Search Engine</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 500px;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: #4a6fa5;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-weight: 600;
+            font-size: 28px;
+        }
+        
+        .search-form {
+            padding: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #4a5568;
+        }
+        
+        select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            color: #4a5568;
+            background-color: #f7fafc;
+            transition: all 0.3s;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a5568' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 16px;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #4a6fa5;
+            box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.2);
+        }
+        
+        select:disabled {
+            background-color: #edf2f7;
+            color: #a0aec0;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a0aec0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        }
+        
+        .btn {
+            background: #4a6fa5;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            width: 100%;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: #3c5a8a;
+        }
+        
+        .results {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f7fafc;
+            border-radius: 8px;
+            min-height: 100px;
+        }
+        
+        .result-item {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .no-results {
+            text-align: center;
+            color: #a0aec0;
+            padding: 20px;
+        }
+        
+        .error {
+            color: #e53e3e;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+            
+            .search-form {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Property Search Engine</h1>
+        </div>
+        
+        <div class="search-form">
+            <div class="form-group">
+                <label for="floor">Floor Number</label>
+                <select id="floor">
+                    <option value="">Select floor</option>
+                    <option value="ground">Ground Floor</option>
+                    <option value="first">First Floor</option>
+                    <option value="second">Second or Higher Floor</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="garden">Garden</label>
+                <select id="garden">
+                    <option value="">Select garden option</option>
+                    <option value="none">No Garden</option>
+                    <option value="small">Small Garden</option>
+                    <option value="large">Large Garden</option>
+                </select>
+                <div id="garden-error" class="error">Only ground floor properties can have a garden</div>
+            </div>
+            
+            <button id="search-btn" class="btn">Search Properties</button>
+            
+            <div class="results">
+                <div class="no-results">Your search results will appear here</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const floorSelect = document.getElementById('floor');
+            const gardenSelect = document.getElementById('garden');
+            const gardenError = document.getElementById('garden-error');
+            const searchBtn = document.getElementById('search-btn');
+            const resultsDiv = document.querySelector('.results');
+            
+            // Sample property data
+            const properties = [
+                { id: 1, floor: 'ground', garden: 'small', description: 'Cozy ground floor apartment with small garden' },
+                { id: 2, floor: 'ground', garden: 'large', description: 'Spacious ground floor apartment with large garden' },
+                { id: 3, floor: 'ground', garden: 'none', description: 'Ground floor apartment without garden' },
+                { id: 4, floor: 'first', garden: 'none', description: 'First floor apartment, city view' },
+                { id: 5, floor: 'second', garden: 'none', description: 'Modern higher floor apartment with balcony' },
+                { id: 6, floor: 'first', garden: 'none', description: 'Renovated first floor apartment' }
+            ];
+            
+            // Enable/disable garden options based on floor selection
+            function updateGardenOptions() {
+                const floorValue = floorSelect.value;
+                
+                if (floorValue === 'ground') {
+                    // Enable all garden options for ground floor
+                    gardenSelect.disabled = false;
+                    gardenError.style.display = 'none';
+                } else {
+                    // For non-ground floors, set to "no garden" and disable selection
+                    gardenSelect.value = 'none';
+                    gardenSelect.disabled = true;
+                    
+                    // If a garden was previously selected, show error
+                    if (gardenSelect.value !== 'none') {
+                        gardenError.style.display = 'block';
+                    } else {
+                        gardenError.style.display = 'none';
+                    }
+                }
+            }
+            
+            // Handle search button click
+            function searchProperties() {
+                const floorValue = floorSelect.value;
+                const gardenValue = gardenSelect.value;
+                
+                // Validate selections
+                if (!floorValue) {
+                    alert('Please select a floor option');
+                    return;
+                }
+                
+                // Filter properties based on selections
+                const filteredProperties = properties.filter(property => {
+                    // Match floor
+                    const floorMatch = property.floor === floorValue;
+                    
+                    // Match garden (if garden is selected)
+                    const gardenMatch = gardenValue ? property.garden === gardenValue : true;
+                    
+                    return floorMatch && gardenMatch;
+                });
+                
+                // Display results
+                displayResults(filteredProperties);
+            }
+            
+            // Display search results
+            function displayResults(results) {
+                resultsDiv.innerHTML = '';
+                
+                if (results.length === 0) {
+                    resultsDiv.innerHTML = '<div class="no-results">No properties match your search criteria</div>';
+                    return;
+                }
+                
+                results.forEach(property => {
+                    const resultItem = document.createElement('div');
+                    resultItem.className = 'result-item';
+                    
+                    // Format the text based on property attributes
+                    let gardenText = '';
+                    if (property.garden === 'small') {
+                        gardenText = ' with a small garden';
+                    } else if (property.garden === 'large') {
+                        gardenText = ' with a large garden';
+                    }
+                    
+                    resultItem.textContent = `Property #${property.id}: ${property.description}`;
+                    resultsDiv.appendChild(resultItem);
+                });
+            }
+            
+            // Event listeners
+            floorSelect.addEventListener('change', updateGardenOptions);
+            searchBtn.addEventListener('click', searchProperties);
+            
+            // Initialize garden options based on default selection
+            updateGardenOptions();
+        });
+    </script>
+</body>
+</html>
